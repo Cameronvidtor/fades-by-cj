@@ -1,0 +1,237 @@
+!DOCTYPE html> 
+
+<html> 
+
+<head> 
+
+<title>CJ Da Fader Booking</title> 
+
+<style> 
+
+body {font-family:Arial; background:#111; color:white; text-align:center;} 
+
+.container {background:#222; width:380px; margin:auto; margin-top:40px; padding:25px; border-radius:10px;} 
+
+input, select, textarea {width:90%; padding:10px; margin:10px; border-radius:5px;} 
+
+button {padding:12px; width:95%; background:#00c853; color:white; border:none; font-size:16px; cursor:pointer; border-radius:5px;} 
+
+.slot {background:#333; padding:10px; margin:5px; cursor:pointer; border-radius:5px;} 
+
+.slot:hover {background:#00c853;} 
+
+#dashboard {margin-top:40px; background:#1c1c1c; padding:20px;} 
+
+.review {background:#333; padding:10px; margin:5px; border-radius:5px;} 
+
+</style> 
+
+</head> 
+
+<body> 
+
+ 
+
+<h1>CJ Da Fader 💈</h1> 
+
+<h3>Book Your Cut</h3> 
+
+ 
+
+<div class="container"> 
+
+<input id="name" placeholder="Your Name"> 
+
+<select id="service"> 
+
+  <option>Haircut - $40</option> 
+
+  <option>Haircut + Beard - $50</option> 
+
+  <option>Kids Cut - $30</option> 
+
+</select> 
+
+<input type="date" id="date"> 
+
+ 
+
+<h3>Available Times</h3> 
+
+<div id="slots"></div> 
+
+ 
+
+<button onclick="book()">Confirm Appointment</button> 
+
+<p id="msg"></p> 
+
+</div> 
+
+ 
+
+<div id="dashboard"> 
+
+<h2>Dashboard</h2> 
+
+<button onclick="showAppointments()">View Appointments</button> 
+
+<div id="appointments"></div> 
+
+ 
+
+<h2>Client Reviews</h2> 
+
+<textarea id="reviewText" placeholder="Leave a review"></textarea><br> 
+
+<button onclick="addReview()">Submit Review</button> 
+
+<div id="reviews"></div> 
+
+</div> 
+
+ 
+
+<script> 
+
+// Booking system 
+
+let times=["10:00 AM","10:30 AM","11:00 AM","11:30 AM","12:00 PM","12:30 PM","1:00 PM","1:30 PM","2:00 PM"]; 
+
+let selectedTime=""; 
+
+let bookings=JSON.parse(localStorage.getItem("bookings"))||[]; 
+
+let reviews=JSON.parse(localStorage.getItem("reviews"))||[]; 
+
+ 
+
+function renderSlots(){ 
+
+  let html=""; 
+
+  let date=document.getElementById("date").value; 
+
+  times.forEach(time=>{ 
+
+    // Check if slot is already booked 
+
+    let taken=bookings.find(b=>b.date===date && b.time===time); 
+
+    if(!taken){ 
+
+      html+=`<div class="slot" onclick="selectTime('${time}')">${time}</div>`; 
+
+    } 
+
+  }); 
+
+  document.getElementById("slots").innerHTML=html; 
+
+} 
+
+ 
+
+document.getElementById("date").addEventListener("change", renderSlots); 
+
+ 
+
+function selectTime(time){ 
+
+  selectedTime=time; 
+
+  document.getElementById("msg").innerText="Selected: "+time; 
+
+} 
+
+ 
+
+function book(){ 
+
+  let name=document.getElementById("name").value; 
+
+  let service=document.getElementById("service").value; 
+
+  let date=document.getElementById("date").value; 
+
+  if(!name || !date || !selectedTime){alert("Fill all fields"); return;} 
+
+  bookings.push({name, service, date, time:selectedTime}); 
+
+  localStorage.setItem("bookings", JSON.stringify(bookings)); 
+
+  document.getElementById("msg").innerText="✅ Appointment booked!"; 
+
+  selectedTime=""; 
+
+  renderSlots(); 
+
+} 
+
+ 
+
+function showAppointments(){ 
+
+  let html=""; 
+
+  bookings.forEach(a=>{ 
+
+    html+=`<div>${a.name} | ${a.service} | ${a.date} | ${a.time}</div>`; 
+
+  }); 
+
+  document.getElementById("appointments").innerHTML=html; 
+
+} 
+
+ 
+
+// Reviews 
+
+function renderReviews(){ 
+
+  let html=""; 
+
+  reviews.forEach(r=>{ 
+
+    html+=`<div class="review">${r}</div>`; 
+
+  }); 
+
+  document.getElementById("reviews").innerHTML=html; 
+
+} 
+
+ 
+
+function addReview(){ 
+
+  let text=document.getElementById("reviewText").value; 
+
+  if(!text){alert("Enter a review"); return;} 
+
+  reviews.push(text); 
+
+  localStorage.setItem("reviews", JSON.stringify(reviews)); 
+
+  document.getElementById("reviewText").value=""; 
+
+  renderReviews(); 
+
+} 
+
+ 
+
+// Initial render 
+
+renderSlots(); 
+
+renderReviews(); 
+
+</script> 
+
+ 
+
+</body> 
+
+</html> 
